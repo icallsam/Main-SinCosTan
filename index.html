@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Main SinCosTan — Laboratorium Interaktif Trigonometri SMA | UNY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,500,0,0" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+  <!-- WATERMARK & BANNER PELINDUNG UJIAN -->
+  <div id="examAntiCheatOverlay" class="anti-cheat-watermark hidden" aria-hidden="true"></div>
+
+  <!-- OVERLAY KEMBALI KE FULLSCREEN SAAT TERJADI PELANGGARAN -->
+  <div id="fullscreenRecoveryBanner" class="fs-recovery-modal hidden" role="alertdialog" aria-modal="true">
+    <div class="fs-recovery-card">
+      <span class="material-symbols-outlined" style="font-size:42px;color:#be123c;">warning</span>
+      <h3>Peringatan Keamanan Ujian Sisipan</h3>
+      <p id="fsRecoveryMessage">Terdeteksi pelanggaran keamanan ujian. Layar dikaburkan demi menjaga integritas soal.</p>
+      <p class="fs-counter-text" id="fsRecoveryCounter">Pelanggaran tercatat: 1 / 3</p>
+      <button type="button" id="btnReenterFullscreen" class="btn-exam-launch" style="width:100%;justify-content:center;">
+        <span class="material-symbols-outlined">fullscreen</span>
+        <span>Kembali ke Layar Penuh &amp; Lanjutkan Ujian</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top-row">
+        <div class="brand">
+          <div class="brand-logo-box">
+            <span class="material-symbols-outlined brand-icon">compass_calibration</span>
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <h1>Main SinCosTan</h1>
+              <span class="badge-edition">Deep Learning Edition</span>
+            </div>
+            <p class="subtitle">Eksplorasi Lingkaran Satuan, Ujian Sisipan Terproteksi &amp; Diagnostik AI</p>
+          </div>
+        </div>
+
+        <div class="student-bar glass-pill">
+          <span class="material-symbols-outlined" style="font-size:20px;color:var(--teal);">verified_user</span>
+          <div style="display:flex;flex-direction:column;line-height:1.2;">
+            <span id="activeStudentLabel" class="student-name-text">Tamu Eksplorer</span>
+            <small id="activeStudentMeta" style="font-size:0.68rem;color:var(--text-muted);">Database Lokal Terisolasi</small>
+          </div>
+          <button type="button" id="btnOpenAuth" class="btn-auth-trigger">Profil &amp; Akun</button>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Navigasi Utama">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="alur">
+          <span class="material-symbols-outlined">account_tree</span>
+          <span>Alur Belajar (Tahap 0–6)</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="visualisasi">
+          <span class="material-symbols-outlined">radar</span>
+          <span>Eksplorasi Roda Satuan</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="relasi">
+          <span class="material-symbols-outlined">functions</span>
+          <span>Relasi &amp; Identitas</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="materi">
+          <span class="material-symbols-outlined">auto_stories</span>
+          <span>Pendalaman &amp; Simulator</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="latihan">
+          <span class="material-symbols-outlined">edit_note</span>
+          <span>Latihan Mandiri</span>
+        </button>
+        <button type="button" class="tab-btn tab-exam-special" role="tab" aria-selected="false" data-tab="ujian">
+          <span class="material-symbols-outlined">shield_lock</span>
+          <span>Ujian Sisipan (30 HOTS)</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="analisis">
+          <span class="material-symbols-outlined">neurology</span>
+          <span>Analisis Aspek &amp; AI</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MODAL AKUN & DATABASE PROFIL MURID -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>Database Profil Akademik Murid</h3>
+        <button type="button" id="btnCloseAuth" class="icon-btn" aria-label="Tutup">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <p class="panel-note">Setiap profil memiliki ruang database terpisah untuk progres Tahap 0–6, riwayat skor Latihan/Ujian Sisipan, serta diagnostik AI.</p>
+
+      <div id="savedProfilesListBox" class="saved-profiles-box hidden">
+        <span class="field-label" style="margin-bottom:6px;display:block;">Profil Terdaftar di Perangkat Ini:</span>
+        <div id="savedProfilesChips" class="special-angles-bar" style="margin-top:0;padding-top:0;border:none;"></div>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <label class="field-label">
+          <span>Nama Lengkap Murid</span>
+          <input type="text" id="studentName" required placeholder="Contoh: Nadia Kusumawardani" maxlength="40" />
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label class="field-label">
+            <span>Kelas / Rombel</span>
+            <input type="text" id="studentClass" placeholder="Contoh: XI MIPA 2" maxlength="20" />
+          </label>
+          <label class="field-label">
+            <span>NIS / ID Murid</span>
+            <input type="text" id="studentNis" placeholder="Contoh: 2026104" maxlength="20" />
+          </label>
+        </div>
+        <label class="field-label">
+          <span>Kata Sandi Akses</span>
+          <input type="password" id="studentPass" required placeholder="Minimal 4 karakter" minlength="4" maxlength="30" />
+        </label>
+        <p id="authError" class="auth-error hidden">Kata sandi tidak sesuai dengan profil yang telah terdaftar.</p>
+        <button type="submit" class="btn-primary full-width">Masuk / Buat Profil Baru</button>
+      </form>
+
+      <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;">
+        <button type="button" id="btnExportProfileDb" class="btn-secondary" style="flex:1;justify-content:center;font-size:0.78rem;">
+          <span class="material-symbols-outlined" style="font-size:17px;">download</span>
+          <span>Cadangkan DB (.JSON)</span>
+        </button>
+        <label class="btn-secondary" style="flex:1;justify-content:center;font-size:0.78rem;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px;">upload</span>
+          <span>Pulihkan DB (.JSON)</span>
+          <input type="file" id="inputImportProfileDb" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- TAB 1: ALUR BELAJAR LENGKAP (TAHAP 0 - TAHAP 6) -->
+    <section id="panel-alur" class="tab-panel active" role="tabpanel">
+      <div class="card module-progress-banner hero-gradient-card">
+        <div>
+          <span class="eyebrow-tag">Kurikulum Terstruktur SMA</span>
+          <h2>Peta Perjalanan Belajar Trigonometri (Tahap 0 – Tahap 6)</h2>
+          <p class="panel-note" style="margin:4px 0 0;">Rancang pemahaman konseptual secara bertahap mulai dari prasyarat geometri hingga penalaran tingkat tinggi (HOTS).</p>
+        </div>
+        <div class="module-prog-box">
+          <div class="prog-header-flex">
+            <span id="mod-progress-text" class="mod-prog-label">Capaian: 0 / 7 Tahap</span>
+            <span id="mod-progress-pct" class="mod-prog-pct">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="mod-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modules-layout-grid">
+        <aside class="card module-nav-sidebar" id="moduleSidebarList" aria-label="Daftar Tahap 0 sampai 6"></aside>
+        <article class="card module-detail-card" id="moduleDetailContainer"></article>
+      </div>
+    </section>
+
+    <!-- TAB 2: EKSPLORASI RODA SATUAN & GELOMBANG -->
+    <section id="panel-visualisasi" class="tab-panel" role="tabpanel">
+      <div class="card control-card">
+        <div class="control-top">
+          <div class="angle-readout">
+            <span class="badge-label">Sudut Standar Aktif (θ)</span>
+            <div class="readout-values">
+              <strong id="disp-deg">150°</strong>
+              <span class="sep">|</span>
+              <span id="disp-rad" class="math-latex-inline"><span class="frac"><span class="num">5π</span><span class="den">6</span></span> rad</span>
+              <span class="sep">|</span>
+              <span id="disp-coord" class="mono-val">(−0,866 ; 0,500)</span>
+            </div>
+          </div>
+
+          <div class="control-actions">
+            <button type="button" id="btn-dec" class="icon-btn" title="Kurangi 1°">
+              <span class="material-symbols-outlined">remove</span>
+            </button>
+            <input type="number" id="angleInput" min="-180" max="720" value="150" aria-label="Input sudut derajat" />
+            <button type="button" id="btn-inc" class="icon-btn" title="Tambah 1°">
+              <span class="material-symbols-outlined">add</span>
+            </button>
+            <button type="button" id="btn-play" class="btn-primary">
+              <span class="material-symbols-outlined" id="icon-play">play_arrow</span>
+              <span id="label-play">Rotasi Otomatis</span>
+            </button>
+            <select id="select-speed" class="compact-select" aria-label="Kecepatan rotasi">
+              <option value="0.4">0.5x Presisi</option>
+              <option value="0.9" selected>1x Normal</option>
+              <option value="1.8">2x Dinamis</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <input type="range" id="angleSlider" min="0" max="360" step="1" value="150" aria-label="Penggeser sudut" />
+          <div class="range-options">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="chk-snap" checked />
+              <span>Magnet Sudut Istimewa</span>
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="chk-extended" />
+              <span>Eksplorasi Sudut Koterminal (−180° s.d. 720°)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="special-angles-bar" id="specialAnglesBar" aria-label="Pintasan sudut istimewa"></div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="card canvas-card">
+          <div class="card-header">
+            <h2>Roda Lingkaran Satuan (r = 1)</h2>
+            <span id="mirror-indicator" class="mirror-badge hidden">Refleksi Sudut Referensi Aktif</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="unitCircleCanvas" width="440" height="440"></canvas>
+          </div>
+          <div class="layer-toggles">
+            <label class="toggle-chip sin-chip"><input type="checkbox" id="layer-sin" checked /><span>Proyeksi sin(θ)</span></label>
+            <label class="toggle-chip cos-chip"><input type="checkbox" id="layer-cos" checked /><span>Proyeksi cos(θ)</span></label>
+            <label class="toggle-chip tan-chip"><input type="checkbox" id="layer-tan" checked /><span>Garis Singgung tan(θ)</span></label>
+            <label class="toggle-chip"><input type="checkbox" id="layer-triangle" checked /><span>Segitiga Siku-Siku</span></label>
+            <label class="toggle-chip mirror-chip"><input type="checkbox" id="layer-mirror" checked /><span>Cermin Kuadran I</span></label>
+            <label class="toggle-chip"><input type="checkbox" id="layer-reciprocal" /><span>csc, sec, cot</span></label>
+          </div>
+        </div>
+
+        <div class="card canvas-card">
+          <div class="card-header">
+            <h2>Proyeksi Kurva Periodik (0° – 360°)</h2>
+            <select id="select-wave-func" aria-label="Pilih grafik fungsi">
+              <option value="sin" selected>Kurva y = sin(θ)</option>
+              <option value="cos">Kurva y = cos(θ)</option>
+              <option value="tan">Kurva y = tan(θ)</option>
+              <option value="all">Superposisi Semua Kurva</option>
+            </select>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="waveCanvas" width="460" height="330"></canvas>
+          </div>
+          <div class="quadrant-banner" id="quadrantBanner">
+            <strong id="quadrant-badge">Kuadran II</strong>
+            <span id="quadrant-desc">Pada Kuadran II (90° &lt; θ &lt; 180°), absis x negatif dan ordinat y positif sehingga hanya sin(θ) dan csc(θ) bernilai positif.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="card metric-card border-sin">
+          <div class="metric-top">
+            <span class="metric-title">Sinus — sin(θ) = <span class="frac"><span class="num">y</span><span class="den">r</span></span></span>
+            <span class="sign-tag pos" id="sign-sin">Positif (+)</span>
+          </div>
+          <div class="metric-exact math-latex-display" id="val-sin-exact"><span class="frac"><span class="num">1</span><span class="den">2</span></span></div>
+          <div class="metric-decimal">Hampiran Desimal: <span id="val-sin-dec">0,5000</span></div>
+        </div>
+
+        <div class="card metric-card border-cos">
+          <div class="metric-top">
+            <span class="metric-title">Kosinus — cos(θ) = <span class="frac"><span class="num">x</span><span class="den">r</span></span></span>
+            <span class="sign-tag neg" id="sign-cos">Negatif (−)</span>
+          </div>
+          <div class="metric-exact math-latex-display" id="val-cos-exact">−<span class="frac"><span class="num"><span class="sqrt"><span class="sqrt-symbol">√</span><span class="sqrt-radicand">3</span></span></span><span class="den">2</span></span></div>
+          <div class="metric-decimal">Hampiran Desimal: <span id="val-cos-dec">−0,8660</span></div>
+        </div>
+
+        <div class="card metric-card border-tan">
+          <div class="metric-top">
+            <span class="metric-title">Tangen — tan(θ) = <span class="frac"><span class="num">y</span><span class="den">x</span></span></span>
+            <span class="sign-tag neg" id="sign-tan">Negatif (−)</span>
+          </div>
+          <div class="metric-exact math-latex-display" id="val-tan-exact">−<span class="frac"><span class="num"><span class="sqrt"><span class="sqrt-symbol">√</span><span class="sqrt-radicand">3</span></span></span><span class="den">3</span></span></div>
+          <div class="metric-decimal">Hampiran Desimal: <span id="val-tan-dec">−0,5774</span></div>
+        </div>
+      </div>
+
+      <div id="reciprocal-box" class="card reciprocal-card hidden">
+        <h3>Perbandingan Trigonometri Kebalikan (Resiprokal)</h3>
+        <div class="reciprocal-grid">
+          <div class="rec-item"><span>Kosekan csc(θ) = <span class="frac"><span class="num">1</span><span class="den">sin(θ)</span></span> :</span> <strong class="math-latex-inline" id="val-csc">2</strong></div>
+          <div class="rec-item"><span>Sekan sec(θ) = <span class="frac"><span class="num">1</span><span class="den">cos(θ)</span></span> :</span> <strong class="math-latex-inline" id="val-sec">−<span class="frac"><span class="num">2<span class="sqrt"><span class="sqrt-symbol">√</span><span class="sqrt-radicand">3</span></span></span><span class="den">3</span></span></strong></div>
+          <div class="rec-item"><span>Kotangen cot(θ) = <span class="frac"><span class="num">1</span><span class="den">tan(θ)</span></span> :</span> <strong class="math-latex-inline" id="val-cot">−<span class="sqrt"><span class="sqrt-symbol">√</span><span class="sqrt-radicand">3</span></span></strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RELASI & IDENTITAS -->
+    <section id="panel-relasi" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Reduksi Sudut Berelasi &amp; Derivasi Langkah demi Langkah</h2>
+          <span class="pill-info">Sudut Eksplorasi: <strong id="rel-active-deg">150°</strong></span>
+        </div>
+        <p class="panel-note">Telusuri algoritma sistematis untuk mereduksi sudut pada kuadran mana pun ke dalam bentuk sudut referensi lancip (α) di Kuadran I.</p>
+
+        <div class="relasi-summary-cards">
+          <div class="rel-box">
+            <span class="rel-label">1. Sudut Referensi Lancip (α)</span>
+            <strong id="rel-ref-angle">30°</strong>
+            <p>Sudut lancip yang dibentuk oleh jari-jari OP terhadap sumbu-X terdekat.</p>
+          </div>
+          <div class="rel-box">
+            <span class="rel-label">2. Formulasi Relasi Sumbu-X</span>
+            <strong id="rel-formula-x">180° − 30°</strong>
+            <p id="rel-explain-x">Kuadran II merupakan pencerminan sudut 30° terhadap sumbu-Y.</p>
+          </div>
+        </div>
+
+        <div class="step-derivation-box">
+          <h3>Algoritma Penyelesaian untuk θ = <span id="rel-step-deg">150°</span></h3>
+          <ol id="rel-steps-list" class="derivation-list"></ol>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Wilayah Kuadran</th>
+                <th>Interval Sudut</th>
+                <th>Tanda (x, y)</th>
+                <th>Rasio Bernilai Positif</th>
+                <th>Rumus Sudut Berelasi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-q="1"><td><strong>Kuadran I</strong></td><td>0° &lt; θ &lt; 90°</td><td>(+, +)</td><td>Semua (sin, cos, tan)</td><td>θ = α</td></tr>
+              <tr data-q="2"><td><strong>Kuadran II</strong></td><td>90° &lt; θ &lt; 180°</td><td>(−, +)</td><td>sin(θ) &amp; csc(θ)</td><td>180° − α atau 90° + α</td></tr>
+              <tr data-q="3"><td><strong>Kuadran III</strong></td><td>180° &lt; θ &lt; 270°</td><td>(−, −)</td><td>tan(θ) &amp; cot(θ)</td><td>180° + α atau 270° − α</td></tr>
+              <tr data-q="4"><td><strong>Kuadran IV</strong></td><td>270° &lt; θ &lt; 360°</td><td>(+, −)</td><td>cos(θ) &amp; sec(θ)</td><td>360° − α atau 270° + α</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Verifikasi Empiris Identitas Fundamental pada θ Aktif</h2>
+        <div class="identity-grid">
+          <div class="identity-item">
+            <h3>1. Identitas Pythagoras</h3>
+            <div class="formula-line math-latex-inline">sin<sup>2</sup>(θ) + cos<sup>2</sup>(θ) = 1</div>
+            <div id="id-pythagoras-calc" class="calc-proof"></div>
+          </div>
+          <div class="identity-item">
+            <h3>2. Identitas Perbandingan</h3>
+            <div class="formula-line math-latex-inline">tan(θ) = <span class="frac"><span class="num">sin(θ)</span><span class="den">cos(θ)</span></span></div>
+            <div id="id-tan-calc" class="calc-proof"></div>
+          </div>
+          <div class="identity-item">
+            <h3>3. Identitas Simetri Sudut Negatif</h3>
+            <div class="formula-line math-latex-inline">sin(−θ) = −sin(θ) &nbsp;|&nbsp; cos(−θ) = cos(θ)</div>
+            <div id="id-neg-calc" class="calc-proof"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PENDALAMAN MATERI & SIMULATOR FUNGSI -->
+    <section id="panel-materi" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2>1. Kompendium Identitas &amp; Aturan Segitiga Sembarang</h2>
+          <span class="pill-info">Referensi Analitik SMA</span>
+        </div>
+        <p class="panel-note">Pada lingkaran satuan berjari-jari r = 1 dengan titik P(x, y) = (cos θ, sin θ), berlaku teorema Pythagoras x<sup>2</sup> + y<sup>2</sup> = 1 yang menurunkan seluruh identitas fundamental berikut:</p>
+
+        <div class="materi-grid-3">
+          <div class="materi-box">
+            <span class="materi-tag">Kelompok A</span>
+            <h3>Identitas Kebalikan</h3>
+            <ul class="formula-list math-latex-inline">
+              <li>csc(θ) = <span class="frac"><span class="num">1</span><span class="den">sin(θ)</span></span>, &nbsp;sin(θ) ≠ 0</li>
+              <li>sec(θ) = <span class="frac"><span class="num">1</span><span class="den">cos(θ)</span></span>, &nbsp;cos(θ) ≠ 0</li>
+              <li>cot(θ) = <span class="frac"><span class="num">1</span><span class="den">tan(θ)</span></span>, &nbsp;tan(θ) ≠ 0</li>
+            </ul>
+          </div>
+
+          <div class="materi-box">
+            <span class="materi-tag">Kelompok B</span>
+            <h3>Identitas Pythagoras</h3>
+            <ul class="formula-list math-latex-inline">
+              <li>sin<sup>2</sup>(θ) + cos<sup>2</sup>(θ) = 1</li>
+              <li>1 + tan<sup>2</sup>(θ) = sec<sup>2</sup>(θ)</li>
+              <li>1 + cot<sup>2</sup>(θ) = csc<sup>2</sup>(θ)</li>
+            </ul>
+          </div>
+
+          <div class="materi-box">
+            <span class="materi-tag">Kelompok C</span>
+            <h3>Aturan Segitiga Sembarang</h3>
+            <ul class="formula-list math-latex-inline">
+              <li>Sinus: <span class="frac"><span class="num">a</span><span class="den">sin A</span></span> = <span class="frac"><span class="num">b</span><span class="den">sin B</span></span> = <span class="frac"><span class="num">c</span><span class="den">sin C</span></span></li>
+              <li>Cosinus: a<sup>2</sup> = b<sup>2</sup> + c<sup>2</sup> − 2bc cos A</li>
+              <li>Luas: L = <span class="frac"><span class="num">1</span><span class="den">2</span></span> · a · b · sin C</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>2. Laboratorium Transformasi Fungsi Sinusoidal</h2>
+          <span class="pill-info math-latex-inline">y = A · sin(k(x − α)) + c</span>
+        </div>
+        <p class="panel-note">Eksplorasi pengaruh Amplitudo (A), Frekuensi (k), Pergeseran Fase (α), dan Pergeseran Vertikal (c) terhadap karakteristik gelombang.</p>
+
+        <div class="func-sim-layout">
+          <div class="func-controls">
+            <label class="param-control">
+              <div class="param-head"><span>Amplitudo (A) — Simpangan Terjauh</span><strong id="lbl-param-a">1,5</strong></div>
+              <input type="range" id="param-a" min="0.5" max="2.5" step="0.5" value="1.5" />
+            </label>
+            <label class="param-control">
+              <div class="param-head"><span>Frekuensi (k) — Kerapatan Gelombang</span><strong id="lbl-param-k">2</strong></div>
+              <input type="range" id="param-k" min="1" max="4" step="1" value="2" />
+            </label>
+            <label class="param-control">
+              <div class="param-head"><span>Pergeseran Fase (α) — Translasi Horizontal</span><strong id="lbl-param-alpha">30°</strong></div>
+              <input type="range" id="param-alpha" min="-90" max="90" step="15" value="30" />
+            </label>
+            <label class="param-control">
+              <div class="param-head"><span>Pergeseran Vertikal (c) — Sumbu Keseimbangan</span><strong id="lbl-param-c">0</strong></div>
+              <input type="range" id="param-c" min="-1" max="1" step="0.5" value="0" />
+            </label>
+
+            <div class="func-summary-box" id="func-formula-readout"></div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="generalFuncCanvas" width="460" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LATIHAN MANDIRI -->
+    <section id="panel-latihan" class="tab-panel" role="tabpanel">
+      <div class="card quiz-header-card">
+        <div>
+          <span class="eyebrow-tag">Zona Latihan Mandiri</span>
+          <h2>Latihan Soal Interaktif &amp; Pembahasan Terpandu</h2>
+          <p class="panel-note">Berlatih secara fleksibel tanpa batasan waktu. Gunakan halaman ini untuk mematangkan konsep sebelum menempuh <strong>Ujian Sisipan</strong>.</p>
+        </div>
+        <div class="quiz-controls">
+          <select id="select-question-count" aria-label="Jumlah butir soal">
+            <option value="5" selected>5 Butir Latihan</option>
+            <option value="10">10 Butir Latihan</option>
+            <option value="15">15 Butir Latihan</option>
+          </select>
+          <select id="select-difficulty" aria-label="Tingkat kesulitan">
+            <option value="campuran" selected>Campuran (Konsep &amp; Aplikasi)</option>
+            <option value="hots">Fokus Penalaran HOTS</option>
+          </select>
+          <button type="button" id="btn-reshuffle" class="btn-primary">
+            <span class="material-symbols-outlined">autorenew</span>
+            <span>Susun Paket Latihan Baru</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card status-strip">
+        <div class="status-left">
+          <span class="material-symbols-outlined" style="color:var(--teal);">auto_awesome</span>
+          <span id="quiz-status-text">Paket latihan mandiri siap dikerjakan. Lengkapi seluruh jawaban untuk membuka pembahasan detail.</span>
+        </div>
+        <div class="status-badges">
+          <span id="pool-count-label" class="pool-badge">Bank Soal Aktif</span>
+          <span id="mode-badge" class="mode-badge">Latihan Bebas</span>
+        </div>
+      </div>
+
+      <div class="card progress-card">
+        <div class="progress-info">
+          <span id="progress-label">Progres Latihan: 0 dari 5 soal terjawab (0%)</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="quiz-list"></div>
+
+      <div class="card submit-bar-card">
+        <div class="score-summary">
+          <div>
+            <span class="score-label">Capaian Latihan</span>
+            <div class="score-numbers">
+              <strong id="score-value">—</strong>
+              <span id="score-total">/ 5</span>
+            </div>
+          </div>
+          <p id="score-feedback" class="score-feedback">Jawab seluruh butir latihan terlebih dahulu untuk mengaktifkan tombol koreksi.</p>
+        </div>
+
+        <div class="submit-actions">
+          <button type="button" id="btn-submit-quiz" class="btn-submit" disabled>
+            <span class="material-symbols-outlined">task_alt</span>
+            <span>Periksa Jawaban &amp; Lihat Pembahasan</span>
+          </button>
+          <button type="button" id="btn-retry-same-pack" class="btn-secondary hidden">
+            <span class="material-symbols-outlined">refresh</span>
+            <span>Ulangi Paket Ini</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: UJIAN SISIPAN TERPROTEKSI -->
+    <section id="panel-ujian" class="tab-panel" role="tabpanel">
+      <div id="ujianLobbyView" class="card exam-lobby-card">
+        <div class="exam-lobby-header">
+          <div class="exam-shield-badge">
+            <span class="material-symbols-outlined">gpp_good</span>
+            <span>Sistem Evaluasi Terproteksi (CBT Mode)</span>
+          </div>
+          <h2>Ujian Sisipan Trigonometri — Tingkat Lanjut (HOTS &amp; SNBT)</h2>
+          <p class="exam-lobby-desc">
+            Ujian ini dirancang untuk mengukur ketajaman analisis, pembuktian identitas, dan pemodelan fungsi trigonometri secara objektif.
+            Sistem akan memilih secara acak <strong>30 butir soal HOTS</strong> dari <strong>60 bank soal terkalibrasi</strong> dengan durasi pengerjaan <strong>45 menit</strong>.
+          </p>
+        </div>
+
+        <div class="exam-rules-grid">
+          <div class="exam-rule-item">
+            <span class="material-symbols-outlined">timer</span>
+            <div>
+              <strong>Durasi 45 Menit</strong>
+              <p>Hitung mundur berjalan otomatis. Jika waktu habis, jawaban terkirim seketika.</p>
+            </div>
+          </div>
+          <div class="exam-rule-item">
+            <span class="material-symbols-outlined">fullscreen</span>
+            <div>
+              <strong>Kunci Layar Penuh Otomatis</strong>
+              <p>Setiap kali keluar fullscreen, pindah tab, atau membuka jendela lain, layar dikaburkan dan otomatis dikembalikan ke layar penuh.</p>
+            </div>
+          </div>
+          <div class="exam-rule-item">
+            <span class="material-symbols-outlined">content_paste_off</span>
+            <div>
+              <strong>Anti-Salin &amp; Anti-Screenshot</strong>
+              <p>Teks soal tidak dapat disalin (copy-paste) dan tangkapan layar diproteksi dengan pengaburan layar otomatis.</p>
+            </div>
+          </div>
+          <div class="exam-rule-item">
+            <span class="material-symbols-outlined">psychology_alt</span>
+            <div>
+              <strong>Kunci Jawaban &amp; Rangkuman AI Live</strong>
+              <p>Setelah Submit, seluruh kunci jawaban, pembahasan konkret, dan analisis AI langsung tersimpan ke profil murid.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="exam-start-footer">
+          <button type="button" id="btnStartUjianSisipan" class="btn-exam-launch">
+            <span class="material-symbols-outlined">play_circle</span>
+            <span>Mulai Ujian Sisipan Sekarang (30 Soal • 45 Menit)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LAYAR PENGERJAAN UJIAN SISIPAN AKTIF -->
+      <div id="ujianActiveView" class="hidden no-select-exam">
+        <div class="card exam-topbar">
+          <div class="exam-topbar-left">
+            <span class="exam-live-dot"></span>
+            <div>
+              <strong>UJIAN SISIPAN SEDANG BERLANGSUNG</strong>
+              <span class="exam-sub-warning">Proteksi Aktif: Dilarang keluar layar penuh, pindah tab, menyalin teks, atau mengambil tangkapan layar.</span>
+            </div>
+          </div>
+          <div class="exam-topbar-right">
+            <span id="ujianViolationBadge" class="violation-badge">Pelanggaran: 0 / 3</span>
+            <div class="exam-timer-pill">
+              <span class="material-symbols-outlined" style="font-size:18px;">hourglass_top</span>
+              <span id="ujianTimerDisplay">45:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ujian-workspace-grid">
+          <div class="card ujian-question-stage">
+            <div class="ujian-stage-header">
+              <span id="ujianCurrentNumBadge" class="q-number-pill">Soal No. 1 dari 30</span>
+              <span id="ujianCurrentTopicBadge" class="q-topic tka-tag">HOTS Trigonometri</span>
+            </div>
+
+            <div id="ujianSingleQuestionBody" class="ujian-question-body"></div>
+
+            <div class="ujian-stage-footer">
+              <button type="button" id="btnUjianPrev" class="btn-secondary">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span>Sebelumnya</span>
+              </button>
+
+              <label class="flag-checkbox-btn">
+                <input type="checkbox" id="chkUjianRagu" />
+                <span class="material-symbols-outlined" style="font-size:18px;">flag</span>
+                <span>Tandai Ragu-Ragu</span>
+              </label>
+
+              <button type="button" id="btnUjianNext" class="btn-primary">
+                <span>Selanjutnya</span>
+                <span class="material-symbols-outlined">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="card ujian-nav-panel">
+            <div class="ujian-nav-header">
+              <h3>Navigasi Nomor Soal</h3>
+              <span id="ujianAnsweredSummary" class="pill-info">0 / 30 Terjawab</span>
+            </div>
+
+            <div class="ujian-legend">
+              <span><i class="dot dot-answered"></i> Terjawab</span>
+              <span><i class="dot dot-ragu"></i> Ragu</span>
+              <span><i class="dot dot-empty"></i> Kosong</span>
+            </div>
+
+            <div id="ujianNumberGrid" class="ujian-number-grid"></div>
+
+            <button type="button" id="btnSubmitUjianSisipan" class="btn-submit full-width" style="margin-top:16px;justify-content:center;">
+              <span class="material-symbols-outlined">send</span>
+              <span>Kumpulkan Ujian (Submit)</span>
+            </button>
+          </aside>
+        </div>
+      </div>
+
+      <!-- LAYAR HASIL UJIAN SISIPAN -->
+      <div id="ujianResultView" class="hidden">
+        <div class="card exam-result-hero">
+          <div>
+            <span class="eyebrow-tag">Hasil Evaluasi Ujian Sisipan</span>
+            <h2>Laporan Capaian &amp; Rangkuman Diagnostik AI Live</h2>
+            <p id="ujianResultMeta" class="panel-note">Sesi ujian telah selesai dan tersimpan di database profil murid.</p>
+          </div>
+          <div class="exam-final-score-box">
+            <span class="score-label">Nilai Akhir</span>
+            <div class="final-score-big" id="ujianFinalScorePct">0</div>
+            <span id="ujianFinalScoreFraction" class="final-score-sub">0 dari 30 Benar</span>
+          </div>
+        </div>
+
+        <div class="card ai-live-summary-card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="material-symbols-outlined" style="color:var(--teal);font-size:24px;">auto_awesome</span>
+              <h3>Rangkuman &amp; Analisis AI Secara Live</h3>
+            </div>
+            <span class="pool-badge">Evaluasi Real-Time</span>
+          </div>
+          <div id="ujianLiveAiSummary" class="ai-diagnosis-body">
+            <p>Menyusun rangkuman analitik berdasarkan pola jawaban Anda...</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Kunci Jawaban &amp; Pembahasan Lengkap (30 Butir Soal)</h3>
+            <button type="button" id="btnRetakeUjianSisipan" class="btn-primary">
+              <span class="material-symbols-outlined">shuffle</span>
+              <span>Ulangi Ujian (Acak 30 Soal Baru dari 60 Bank Soal)</span>
+            </button>
+          </div>
+          <div id="ujianAnswerKeyContainer" class="quiz-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: ANALISIS ASPEK & AI -->
+    <section id="panel-analisis" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Profil Penguasaan 4 Dimensi Kompetensi Trigonometri</h2>
+            <p class="panel-note">Pemetaan akumulatif dari hasil Latihan Mandiri dan Ujian Sisipan untuk <strong id="chart-student-name">Tamu</strong>.</p>
+          </div>
+          <button type="button" id="btn-run-ai-diagnosis" class="btn-primary">
+            <span class="material-symbols-outlined">auto_awesome</span>
+            <span>Perbarui Diagnostik AI</span>
+          </button>
+        </div>
+
+        <div class="aspect-grid" id="aspect-cards-container"></div>
+      </div>
+
+      <div class="analysis-two-col">
+        <div class="card">
+          <div class="card-header">
+            <h3>Kurva Perkembangan Skor</h3>
+            <span id="history-summary" class="pill-info">Belum ada rekaman</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="progressChartCanvas" width="440" height="210"></canvas>
+          </div>
+        </div>
+
+        <div class="card ai-diagnosis-card">
+          <div class="card-header">
+            <h3>Rekomendasi Pendalaman Konsep AI</h3>
+            <span class="pill-info">Tutor Adaptif</span>
+          </div>
+          <div id="ai-diagnosis-output" class="ai-diagnosis-body">
+            <p>Selesaikan paket soal di halaman <strong>Latihan Mandiri</strong> atau <strong>Ujian Sisipan</strong>, kemudian tekan tombol <strong>Perbarui Diagnostik AI</strong> untuk memperoleh rekomendasi belajar yang dipersonalisasi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-watermark-box">
+      <p class="watermark-main">dibuat oleh 3FA. Media Pembelajaran Interaktif Trigonometri SMA — Dikembangkan untuk Pembelajaran Mendalam Universitas Negeri Yogyakarta</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
